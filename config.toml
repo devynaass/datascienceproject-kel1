@@ -1,17 +1,19 @@
 [theme]
 base = "dark"
-primaryColor = "#D43F52"
+primaryColor = "#2EBD6B"
 backgroundColor = "#1B2635"
-secondaryBackgroundColor = "#26364A"
+secondaryBackgroundColor = "#223044"
 textColor = "#EEF1F5"
-borderColor = "#3A4A60"
+borderColor = "#36475F"
 greenColor = "#2EBD6B"
 redColor = "#F0524D"
-dataframeHeaderBackgroundColor = "#26364A"
+dataframeBorderColor = "#3A4A60"
+dataframeHeaderBackgroundColor = "#16202E"
+dataframeHeaderTextColor = "#EEF1F5"
 font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
 headingFont = "'DM Serif Display':https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap, serif"
 codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
-baseRadius = "medium"
+baseRadius = "small"
 
 [server]
 headless = true
