@@ -177,14 +177,59 @@ CSS = f"""
     color: #FFFFFF !important;
 }}
 
-/* Menu dropdown saat dibuka */
+/* Dropdown Model: bidang utama dan menu pilihan saat dibuka */
+/* Bidang selectbox yang tertutup */
+[data-testid="stSelectbox"] [role="combobox"],
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"],
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
+    background: {PANEL} !important;
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+    box-shadow: none !important;
+}}
+[data-testid="stSelectbox"] input,
+[data-testid="stSelectbox"] [role="combobox"] *,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] [role="combobox"] * {{
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+}}
+[data-testid="stSelectbox"] svg,
+[data-testid="stSidebar"] [data-testid="stSelectbox"] svg {{
+    fill: {MUTED} !important;
+    color: {MUTED} !important;
+}}
+
+/* Menu dropdown: selector untuk Streamlit baru dan versi BaseWeb sebelumnya.
+   Menu dirender di luar .stApp, sehingga selector ini sengaja tidak dibatasi .stApp. */
+[data-testid="stSelectboxVirtualDropdown"],
+[data-testid="stSelectboxVirtualDropdown"] > div,
 [data-baseweb="popover"] [role="listbox"],
-[data-baseweb="popover"] [role="option"] {{
+[data-baseweb="popover"] [role="option"],
+div[role="listbox"] {{
+    background: {PANEL} !important;
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+    color-scheme: dark;
+}}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"],
+[data-baseweb="popover"] [role="option"],
+div[role="listbox"] [role="option"] {{
     background-color: {PANEL} !important;
     color: {INK} !important;
 }}
-[data-baseweb="popover"] [role="option"]:hover {{
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover,
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"],
+[data-baseweb="popover"] [role="option"]:hover,
+div[role="listbox"] [role="option"]:hover {{
     background-color: {GRID} !important;
+    color: #FFFFFF !important;
+}}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] *,
+[data-baseweb="popover"] [role="option"] * {{
+    color: inherit !important;
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ font-family: '{FONT_HEAD}', Georgia, serif !important; font-weight: 400 !important; color: {INK}; }}
 [data-testid="stMetricValue"], [data-testid="stMetricDelta"], .mono {{ font-family: '{FONT_MONO}', monospace !important; }}
@@ -203,22 +248,46 @@ CSS = f"""
 [data-testid="stMetricLabel"] p {{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .06em; color: {MUTED} !important; font-weight: 600; }}
 [data-testid="stMetricValue"] {{ font-size: 1.65rem !important; color: {INK} !important; }}
 
-/* Semua tab tidak aktif memakai abu terang; tab aktif memakai aksen hijau */
-.stTabs [data-baseweb="tab"] {{
-    color: {MUTED} !important;
-}}
-.stTabs [data-baseweb="tab"] p,
-.stTabs [data-baseweb="tab"] div {{
+/* Navigasi tab:
+   - normal/tidak dipilih: abu terang agar terbaca
+   - hover/fokus tetapi belum dipilih: merah
+   - tab yang sedang dipilih: hijau
+*/
+.stTabs [data-baseweb="tab"],
+.stTabs [data-baseweb="tab"] *,
+.stTabs [role="tab"],
+.stTabs [role="tab"] * {{
     color: {MUTED} !important;
     font-weight: 600;
     letter-spacing: .02em;
+    opacity: 1 !important;
 }}
+
+/* Kursor berada di atas tab yang belum dipilih */
+.stTabs [data-baseweb="tab"]:not([aria-selected="true"]):hover,
+.stTabs [data-baseweb="tab"]:not([aria-selected="true"]):hover *,
+.stTabs [role="tab"]:not([aria-selected="true"]):hover,
+.stTabs [role="tab"]:not([aria-selected="true"]):hover *,
+.stTabs [data-baseweb="tab"]:not([aria-selected="true"]):focus-visible,
+.stTabs [data-baseweb="tab"]:not([aria-selected="true"]):focus-visible * {{
+    color: {ACCENT} !important;
+}}
+
+/* Tab yang sudah dipilih */
 .stTabs [data-baseweb="tab"][aria-selected="true"],
-.stTabs [data-baseweb="tab"][aria-selected="true"] p,
-.stTabs [data-baseweb="tab"][aria-selected="true"] div {{
+.stTabs [data-baseweb="tab"][aria-selected="true"] *,
+.stTabs [role="tab"][aria-selected="true"],
+.stTabs [role="tab"][aria-selected="true"] * {{
     color: {UP_LT} !important;
 }}
-.stTabs [data-baseweb="tab-highlight"] {{ background-color: {UP}; }}
+
+/* Garis indikator mengikuti warna hijau tab aktif */
+.stTabs [data-baseweb="tab-highlight"] {{
+    background-color: {UP} !important;
+}}
+.stTabs [data-baseweb="tab-border"] {{
+    background-color: {RULE} !important;
+}}
 
 /* masthead */
 .mast {{ display: flex; justify-content: space-between; align-items: stretch; gap: 24px; background: linear-gradient(135deg, #183D30 0%, #1D2D45 55%, #3D2433 100%);
