@@ -483,6 +483,33 @@ div[role="listbox"] [role="option"]:hover {{
     background-color: #34445A !important;
 }}
 
+/* HEADER TABEL: override langsung untuk tabel HTML/Pandas Styler.
+   Tabel dashboard menggunakan st.table agar warna header dapat dikendalikan CSS. */
+.stApp [data-testid="stTable"] table,
+.stApp [data-testid="stTable"] thead,
+.stApp [data-testid="stTable"] thead tr,
+.stApp [data-testid="stTable"] thead th,
+.stApp [data-testid="stTable"] th,
+.stApp table thead th,
+.stApp table th.col_heading {
+    background: #16202E !important;
+    background-color: #16202E !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}
+.stApp [data-testid="stTable"] tbody,
+.stApp [data-testid="stTable"] tbody tr,
+.stApp [data-testid="stTable"] tbody td,
+.stApp table tbody td {
+    background: #26364A !important;
+    background-color: #26364A !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}
+.stApp [data-testid="stTable"] table {
+    border-collapse: collapse !important;
+}
+
 /* Toolbar/aksi grafik Altair agar tidak muncul sebagai kotak putih */
 .stApp .vega-embed .vega-actions,
 .stApp .vega-embed .vega-actions a,
@@ -641,22 +668,31 @@ def dark_table(df: pd.DataFrame):
         })
         .set_table_styles([
             {"selector": "table", "props": [
-                ("background-color", PANEL),
-                ("color", INK),
-                ("border-color", RULE),
+                ("background-color", f"{PANEL} !important"),
+                ("color", f"{INK} !important"),
+                ("border-color", f"{RULE} !important"),
+            ]},
+            {"selector": "thead", "props": [
+                ("background-color", f"{PAPER2} !important"),
             ]},
             {"selector": "thead th", "props": [
-                ("background-color", PAPER2),
-                ("color", INK),
-                ("border-color", RULE),
+                ("background-color", f"{PAPER2} !important"),
+                ("color", f"{INK} !important"),
+                ("border-color", f"{RULE} !important"),
                 ("font-weight", "600"),
             ]},
+            {"selector": "th.col_heading", "props": [
+                ("background-color", f"{PAPER2} !important"),
+                ("color", f"{INK} !important"),
+                ("border-color", f"{RULE} !important"),
+            ]},
             {"selector": "tbody td", "props": [
-                ("background-color", PANEL),
-                ("color", INK),
-                ("border-color", RULE),
+                ("background-color", f"{PANEL} !important"),
+                ("color", f"{INK} !important"),
+                ("border-color", f"{RULE} !important"),
             ]},
         ], overwrite=False)
+        .hide(axis="index")
     )
 
 
@@ -852,7 +888,7 @@ with tab_fc:
     section("Ramalan ke depan", f"{fit.model_key} {fit.label}")
     fc_show = fc.assign(**{"Hari ke-": fc["h"], "Varians (%²)": fc["varians"].round(4),
                            "Volatilitas (%)": fc["sigma"].round(4)})[["Hari ke-", "Varians (%²)", "Volatilitas (%)"]]
-    st.dataframe(dark_table(fc_show), hide_index=True, width="stretch")
+    st.table(dark_table(fc_show))
 
     export = pd.DataFrame({"tanggal": fit.cond_vol.index.date,
                            "return_pct": returns.reindex(fit.cond_vol.index).values,
@@ -906,7 +942,7 @@ with tab_px:
     if hit.empty:
         st.write("Tidak ada perdagangan pada tanggal tersebut (akhir pekan atau libur bursa).")
     else:
-        st.dataframe(dark_table(hit.rename(columns={"r": "Return (%)"})), hide_index=True, width="stretch")
+        st.table(dark_table(hit.rename(columns={"r": "Return (%)"})))
 
 # ----------------------------------------------------------------------------
 with tab_par:
@@ -915,11 +951,10 @@ with tab_par:
                         "Estimasi": [idn(v, 4) for v in fit.params.values],
                         "p-value": ["< 0,0001" if p < 1e-4 else idn(p, 4) for p in fit.pvalues.values],
                         "Signifikan 5%": ["▲ ya" if p < 0.05 else "▼ tidak" for p in fit.pvalues.values]})
-    st.dataframe(dark_table(par).map(
+    st.table(dark_table(par).map(
         lambda v: f"color:{UP_LT}; font-weight:600" if v.startswith("▲")
         else f"color:{DOWN_LT}; font-weight:600",
-        subset=["Signifikan 5%"]),
-        hide_index=True, width="stretch")
+        subset=["Signifikan 5%"]))
     if np.isfinite(gamma):
         lev = gamma < 0 if fit.vol_name == "EGARCH" else gamma > 0
         st.caption(f"γ = {idn(gamma, 4)}. Pada {'EGARCH tanda negatif' if fit.vol_name == 'EGARCH' else 'GJR-GARCH tanda positif'} "
@@ -984,9 +1019,9 @@ with tab_res:
                 .format(fmt))
 
     section("Akurasi peramalan out-of-sample 2025", "baris hijau = model final")
-    st.dataframe(highlight(M.read_results_csv(M.find_file("akurasi_2025.csv", "results"))), hide_index=True, width="stretch")
+    st.table(highlight(M.read_results_csv(M.find_file("akurasi_2025.csv", "results"))))
     section("Pemilihan model in-sample 2017–2024")
-    st.dataframe(highlight(M.read_results_csv(M.find_file("aic_bic_insample.csv", "results"))), hide_index=True, width="stretch")
+    st.table(highlight(M.read_results_csv(M.find_file("aic_bic_insample.csv", "results"))))
 
 st.markdown(
     f'<div class="foot"><span>Sumber data: Yahoo Finance (^JKSE) · Model final: EGARCH(1,1) Student-t</span>'
