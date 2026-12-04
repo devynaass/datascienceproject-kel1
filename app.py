@@ -48,7 +48,21 @@ st.set_page_config(page_title="Volatilitas IHSG | Kelompok 1", layout="wide")
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
-.stApp {{ background: {PAPER}; }}
+.stApp {{
+    background: {PAPER};
+    --gdg-bg-cell: {PANEL};
+    --gdg-bg-cell-medium: {PANEL};
+    --gdg-bg-header: {PAPER2};
+    --gdg-bg-header-hovered: {GRID};
+    --gdg-bg-header-has-focus: {GRID};
+    --gdg-text-dark: {INK};
+    --gdg-text-medium: {MUTED};
+    --gdg-text-light: {MUTED};
+    --gdg-text-header: {INK};
+    --gdg-border-color: {RULE};
+    --gdg-accent-color: {ACCENT};
+    --gdg-accent-light: {GRID};
+}}
 [data-testid="stHeader"] {{ background: transparent; }}
 [data-testid="stSidebar"] {{ background: {PAPER2}; border-right: 1px solid {RULE}; }}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp button, .stApp td, .stApp th,
@@ -68,29 +82,76 @@ CSS = f"""
     color: {MUTED} !important;
 }}
 
-/* Dropdown, input angka, tanggal, dan kotak teks */
+/* Dropdown, input angka, tanggal, dan kotak teks: hilangkan bidang putih */
+.stApp [data-testid="stSidebar"] [data-baseweb="select"] > div,
+.stApp [data-testid="stSidebar"] [data-baseweb="select"] [role="combobox"],
+.stApp [data-testid="stSidebar"] [data-baseweb="input"] > div,
+.stApp [data-testid="stSidebar"] [data-testid="stNumberInput"] [data-baseweb="input"] > div,
+.stApp [data-testid="stSidebar"] [data-testid="stDateInput"] input,
+.stApp [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+.stApp [data-testid="stSidebar"] textarea,
 .stApp [data-baseweb="select"] > div,
 .stApp [data-baseweb="input"] > div,
 .stApp [data-testid="stDateInput"] input,
 .stApp [data-testid="stTextInput"] input,
 .stApp textarea {{
+    background: {PANEL} !important;
     background-color: {PANEL} !important;
     color: {INK} !important;
     border-color: {RULE} !important;
+    box-shadow: none !important;
 }}
 .stApp [data-baseweb="select"] input,
 .stApp [data-baseweb="input"] input,
-.stApp input {{
+.stApp [data-testid="stNumberInput"] input,
+.stApp input,
+.stApp textarea {{
+    background: transparent !important;
+    background-color: transparent !important;
     color: {INK} !important;
     -webkit-text-fill-color: {INK} !important;
+    caret-color: {INK} !important;
 }}
+.stApp [data-baseweb="select"] [data-testid="stSelectboxVirtualDropdown"],
 .stApp [data-baseweb="select"] svg {{
+    color: {INK} !important;
     fill: {MUTED} !important;
 }}
 .stApp [data-testid="stNumberInput"] button {{
+    background: {PANEL} !important;
     background-color: {PANEL} !important;
     color: {INK} !important;
     border-color: {RULE} !important;
+}}
+.stApp [data-testid="stNumberInput"] button:hover {{
+    background: {GRID} !important;
+    border-color: {ACCENT} !important;
+}}
+
+/* Tabel Streamlit / Glide Data Grid: samakan dengan panel dark finance */
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stDataFrame"] > div,
+.stApp [data-testid="stDataFrame"] iframe {{
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+    color-scheme: dark;
+    --gdg-bg-cell: {PANEL};
+    --gdg-bg-cell-medium: {PANEL};
+    --gdg-bg-header: {PAPER2};
+    --gdg-bg-header-hovered: {GRID};
+    --gdg-bg-header-has-focus: {GRID};
+    --gdg-text-dark: {INK};
+    --gdg-text-medium: {MUTED};
+    --gdg-text-light: {MUTED};
+    --gdg-text-header: {INK};
+    --gdg-border-color: {RULE};
+    --gdg-accent-color: {ACCENT};
+    --gdg-accent-light: {GRID};
+}}
+.stApp [data-testid="stTable"] {{
+    background: {PANEL} !important;
+    color: {INK} !important;
 }}
 
 /* Radio, toggle, slider, dan tombol */
@@ -127,13 +188,36 @@ CSS = f"""
 }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ font-family: '{FONT_HEAD}', Georgia, serif !important; font-weight: 400 !important; color: {INK}; }}
 [data-testid="stMetricValue"], [data-testid="stMetricDelta"], .mono {{ font-family: '{FONT_MONO}', monospace !important; }}
-[data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE}; border-top: 3px solid #4A5E7A; border-radius: 4px; padding: 12px 14px 10px; }}
+[data-testid="stMetric"] {{
+    background: {PANEL};
+    border: 1px solid {RULE};
+    border-top: 3px solid #4A5E7A;
+    border-radius: 6px;
+    padding: 12px 14px 10px;
+    height: 180px;
+    min-height: 180px;
+    box-sizing: border-box;
+}}
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }}
 [data-testid="stMetricLabel"] {{ min-height: 2.5em; align-items: flex-start !important; }}
-[data-testid="stMetricLabel"] p {{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .06em; color: {MUTED}; font-weight: 600; }}
-[data-testid="stMetricValue"] {{ font-size: 1.65rem !important; color: {INK}; }}
-.stTabs [data-baseweb="tab"] p {{ font-weight: 600; letter-spacing: .02em; }}
-.stTabs [aria-selected="true"] p {{ color: {UP_LT}; }}
+[data-testid="stMetricLabel"] p {{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .06em; color: {MUTED} !important; font-weight: 600; }}
+[data-testid="stMetricValue"] {{ font-size: 1.65rem !important; color: {INK} !important; }}
+
+/* Semua tab tidak aktif memakai abu terang; tab aktif memakai aksen hijau */
+.stTabs [data-baseweb="tab"] {{
+    color: {MUTED} !important;
+}}
+.stTabs [data-baseweb="tab"] p,
+.stTabs [data-baseweb="tab"] div {{
+    color: {MUTED} !important;
+    font-weight: 600;
+    letter-spacing: .02em;
+}}
+.stTabs [data-baseweb="tab"][aria-selected="true"],
+.stTabs [data-baseweb="tab"][aria-selected="true"] p,
+.stTabs [data-baseweb="tab"][aria-selected="true"] div {{
+    color: {UP_LT} !important;
+}}
 .stTabs [data-baseweb="tab-highlight"] {{ background-color: {UP}; }}
 
 /* masthead */
