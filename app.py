@@ -24,13 +24,13 @@ OFFLINE = os.environ.get("IHSG_OFFLINE", "0") == "1"
 CSV_PATH = os.environ.get("IHSG_CSV_PATH", M.DEFAULT_CSV)
 WIB = timezone(timedelta(hours=7))
 
-# Palet: hijau = naik, merah = turun, di atas kertas koran keuangan
-# Palet gelap ala terminal bursa: hijau = naik, merah = turun
+# Palet dark finance: hijau = IHSG naik, merah = IHSG turun/aksen aktif
 UP, DOWN = "#2EBD6B", "#F0524D"
 UP_LT, DOWN_LT = "#4ADE80", "#FF6B6B"          # untuk teks kecil di atas latar gelap
-INK, MUTED = "#EEF1F5", "#A3AFBF"              # teks utama dan teks redup
-PAPER, PAPER2, PANEL, RULE = "#1B2635", "#16202E", "#223044", "#36475F"
-GRID, BAR, DEEP = "#2D3C52", "#51647F", "#142033"
+ACCENT = "#D43F52"                              # aksen utama widget (selaras dengan config.toml)
+INK, MUTED = "#EEF1F5", "#A8B6C8"              # teks utama dan teks sekunder
+PAPER, PAPER2, PANEL, RULE = "#1B2635", "#16202E", "#26364A", "#3A4A60"
+GRID, BAR, DEEP = "#34445A", "#647895", "#142033"
 FONT_BODY, FONT_HEAD, FONT_MONO = "IBM Plex Sans", "DM Serif Display", "IBM Plex Mono"
 CHART_FONT = f"'{FONT_BODY}', 'Helvetica Neue', Arial, sans-serif"
 
@@ -53,6 +53,78 @@ CSS = f"""
 [data-testid="stSidebar"] {{ background: {PAPER2}; border-right: 1px solid {RULE}; }}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp button, .stApp td, .stApp th,
 .stApp [data-testid="stMarkdownContainer"] {{ font-family: '{FONT_BODY}', system-ui, sans-serif; }}
+/* Kontras teks dan widget: label harus terbaca di atas latar navy */
+.stApp {{ color: {INK}; }}
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] li {{
+    color: {INK} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] small,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] small,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] em {{
+    color: {MUTED} !important;
+}}
+
+/* Dropdown, input angka, tanggal, dan kotak teks */
+.stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="input"] > div,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTextInput"] input,
+.stApp textarea {{
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+}}
+.stApp [data-baseweb="select"] input,
+.stApp [data-baseweb="input"] input,
+.stApp input {{
+    color: {INK} !important;
+    -webkit-text-fill-color: {INK} !important;
+}}
+.stApp [data-baseweb="select"] svg {{
+    fill: {MUTED} !important;
+}}
+.stApp [data-testid="stNumberInput"] button {{
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+}}
+
+/* Radio, toggle, slider, dan tombol */
+.stApp [data-testid="stRadio"] label,
+.stApp [data-testid="stCheckbox"] label,
+.stApp [data-testid="stToggle"] label {{
+    color: {INK} !important;
+}}
+.stApp [data-testid="stSlider"] [data-testid="stMarkdownContainer"] p {{
+    color: {INK} !important;
+}}
+.stApp [data-testid="stButton"] button,
+.stApp [data-testid="stDownloadButton"] button,
+[data-testid="stSidebar"] [data-testid="stButton"] button {{
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border: 1px solid {RULE} !important;
+}}
+.stApp [data-testid="stButton"] button:hover,
+.stApp [data-testid="stDownloadButton"] button:hover,
+[data-testid="stSidebar"] [data-testid="stButton"] button:hover {{
+    border-color: {ACCENT} !important;
+    color: #FFFFFF !important;
+}}
+
+/* Menu dropdown saat dibuka */
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="popover"] [role="option"] {{
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+}}
+[data-baseweb="popover"] [role="option"]:hover {{
+    background-color: {GRID} !important;
+}}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ font-family: '{FONT_HEAD}', Georgia, serif !important; font-weight: 400 !important; color: {INK}; }}
 [data-testid="stMetricValue"], [data-testid="stMetricDelta"], .mono {{ font-family: '{FONT_MONO}', monospace !important; }}
 [data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE}; border-top: 3px solid #4A5E7A; border-radius: 4px; padding: 12px 14px 10px; }}
