@@ -25,17 +25,20 @@ CSV_PATH = os.environ.get("IHSG_CSV_PATH", M.DEFAULT_CSV)
 WIB = timezone(timedelta(hours=7))
 
 # Palet: hijau = naik, merah = turun, di atas kertas koran keuangan
-UP, DOWN = "#0E8A4A", "#C62828"
-UP_LT, DOWN_LT = "#3DDC84", "#FF6B6B"          # versi terang untuk latar gelap
-INK, MUTED, PAPER, PAPER2, RULE = "#14181F", "#6B6A63", "#FBFAF6", "#F0EEE6", "#DDD8CA"
+# Palet gelap ala terminal bursa: hijau = naik, merah = turun
+UP, DOWN = "#2EBD6B", "#F0524D"
+UP_LT, DOWN_LT = "#4ADE80", "#FF6B6B"          # untuk teks kecil di atas latar gelap
+INK, MUTED = "#E8E6DF", "#8E99A8"              # teks utama dan teks redup
+PAPER, PAPER2, PANEL, RULE = "#0A0E13", "#0E141B", "#121A23", "#223041"
+GRID, BAR = "#1B2531", "#334255"
 FONT_BODY, FONT_HEAD, FONT_MONO = "IBM Plex Sans", "DM Serif Display", "IBM Plex Mono"
 CHART_FONT = f"'{FONT_BODY}', 'Helvetica Neue', Arial, sans-serif"
 
 EVENTS = [("2020-03-02", "Kasus pertama COVID-19", "COVID-19"), ("2022-12-30", "PPKM dicabut", "PPKM dicabut"),
           ("2025-03-18", "Trading halt 18 Maret 2025", "Trading halt"), ("2025-04-08", "Trading halt 8 April 2025", "")]
-SUBPERIODS = [("2017-01-01", "2020-02-28", "Pra-COVID-19", "#E9ECE8"),
-              ("2020-03-01", "2022-12-30", "COVID-19", "#F6E1DE"),
-              ("2022-12-31", "2100-12-31", "Pasca-COVID-19", "#E1F0E6")]
+SUBPERIODS = [("2017-01-01", "2020-02-28", "Pra-COVID-19", "#1A2330"),
+              ("2020-03-01", "2022-12-30", "COVID-19", "#33191C"),
+              ("2022-12-31", "2100-12-31", "Pasca-COVID-19", "#14301F")]
 
 st.set_page_config(page_title="Volatilitas IHSG | Kelompok 1", layout="wide")
 
@@ -52,18 +55,18 @@ CSS = f"""
 .stApp [data-testid="stMarkdownContainer"] {{ font-family: '{FONT_BODY}', system-ui, sans-serif; }}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ font-family: '{FONT_HEAD}', Georgia, serif !important; font-weight: 400 !important; color: {INK}; }}
 [data-testid="stMetricValue"], [data-testid="stMetricDelta"], .mono {{ font-family: '{FONT_MONO}', monospace !important; }}
-[data-testid="stMetric"] {{ background: #fff; border: 1px solid {RULE}; border-top: 3px solid {INK}; border-radius: 4px; padding: 12px 14px 10px; }}
+[data-testid="stMetric"] {{ background: {PANEL}; border: 1px solid {RULE}; border-top: 3px solid #3A4A5E; border-radius: 4px; padding: 12px 14px 10px; }}
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }}
 [data-testid="stMetricLabel"] {{ min-height: 2.5em; align-items: flex-start !important; }}
 [data-testid="stMetricLabel"] p {{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .06em; color: {MUTED}; font-weight: 600; }}
 [data-testid="stMetricValue"] {{ font-size: 1.65rem !important; color: {INK}; }}
 .stTabs [data-baseweb="tab"] p {{ font-weight: 600; letter-spacing: .02em; }}
-.stTabs [aria-selected="true"] p {{ color: {UP}; }}
+.stTabs [aria-selected="true"] p {{ color: {UP_LT}; }}
 .stTabs [data-baseweb="tab-highlight"] {{ background-color: {UP}; }}
 
 /* masthead */
-.mast {{ display: flex; justify-content: space-between; align-items: stretch; gap: 24px; background: #0F1A14;
-        color: #EDEAE0; border-radius: 6px; padding: 22px 26px; margin: 4px 0 0; position: relative; overflow: hidden; }}
+.mast {{ display: flex; justify-content: space-between; align-items: stretch; gap: 24px; background: linear-gradient(135deg, #0F1D16 0%, #0D141C 60%, #1A1215 100%);
+        border: 1px solid {RULE}; color: #EDEAE0; border-radius: 6px; padding: 22px 26px; margin: 4px 0 0; position: relative; overflow: hidden; }}
 .mast:before {{ content: ""; position: absolute; inset: 0; opacity: .07; pointer-events: none;
         background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 28px),
                           repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 28px); }}
@@ -79,8 +82,8 @@ CSS = f"""
 .up {{ color: {UP_LT}; }} .down {{ color: {DOWN_LT}; }}
 
 /* pita ticker */
-.tape {{ overflow: hidden; white-space: nowrap; background: {INK}; border-radius: 0 0 6px 6px; margin: 0 0 14px;
-        border-top: 1px solid #2B3340; }}
+.tape {{ overflow: hidden; white-space: nowrap; background: #070A0E; border: 1px solid {RULE}; border-top: none; border-radius: 0 0 6px 6px; margin: 0 0 14px;
+        }}
 .tape-track {{ display: inline-block; padding: 7px 0; animation: tape 48s linear infinite; }}
 .tape:hover .tape-track {{ animation-play-state: paused; }}
 .tape span.item {{ font-family: '{FONT_MONO}', monospace; font-size: 13px; color: #E9E6DC; margin: 0 22px; }}
@@ -88,7 +91,7 @@ CSS = f"""
 @keyframes tape {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-50%); }} }}
 
 /* status, judul bagian, kartu, kaki halaman */
-.status {{ font-size: 13px; color: {MUTED}; border-left: 3px solid {UP}; padding: 4px 10px; margin: 0 0 12px; background: #fff; }}
+.status {{ font-size: 13px; color: {MUTED}; border-left: 3px solid {UP}; padding: 4px 10px; margin: 0 0 12px; background: {PANEL}; }}
 .status b {{ color: {INK}; }}
 .sec {{ display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }}
 .sec h3 {{ margin: 0 !important; padding: 0 !important; font-size: 1.45rem !important; }}
@@ -96,10 +99,10 @@ CSS = f"""
 .legend-inline span {{ display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; font-size: 12.5px; color: {MUTED}; }}
 .legend-inline i {{ display: inline-block; width: 16px; height: 3px; }}
 .cards {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 14px; }}
-.card {{ background: #fff; border: 1px solid {RULE}; border-radius: 4px; padding: 14px 16px; }}
-.card .rm {{ font-family: '{FONT_MONO}', monospace; font-size: 11px; letter-spacing: .14em; color: {UP}; }}
+.card {{ background: {PANEL}; border: 1px solid {RULE}; border-radius: 4px; padding: 14px 16px; }}
+.card .rm {{ font-family: '{FONT_MONO}', monospace; font-size: 11px; letter-spacing: .14em; color: {UP_LT}; }}
 .card h4 {{ font-size: 1.15rem !important; margin: 4px 0 6px !important; padding: 0 !important; }}
-.card p {{ font-size: 14px; color: #3A3A35; margin: 0; }}
+.card p {{ font-size: 14px; color: #B9C0CA; margin: 0; }}
 .brand {{ display: flex; gap: 10px; align-items: center; padding: 4px 0 12px; border-bottom: 1px solid {RULE}; margin-bottom: 10px; }}
 .brand .name {{ font-family: '{FONT_HEAD}', Georgia, serif; font-size: 22px; color: {INK}; line-height: 1; }}
 .brand .desc {{ font-family: '{FONT_MONO}', monospace; font-size: 10.5px; letter-spacing: .1em; color: {MUTED}; }}
@@ -171,10 +174,10 @@ def section(title: str, tag: str = "") -> None:
 
 def themed(chart, height: int = 300):
     return (chart.properties(height=height)
-            .configure(font=CHART_FONT, background="#FFFFFF", padding={"left": 8, "right": 12, "top": 10, "bottom": 6})
-            .configure_axis(labelColor=MUTED, titleColor=INK, gridColor="#EEEAE0", domainColor="#BDB8AA",
-                            tickColor="#BDB8AA", labelFontSize=11, titleFontSize=12, titleFontWeight=500)
-            .configure_legend(orient="top", labelFontSize=12, labelLimit=0, symbolStrokeWidth=3, title=None)
+            .configure(font=CHART_FONT, background=PANEL, padding={"left": 8, "right": 12, "top": 10, "bottom": 6})
+            .configure_axis(labelColor=MUTED, titleColor=INK, gridColor=GRID, domainColor="#3A4A5E",
+                            tickColor="#3A4A5E", labelFontSize=11, titleFontSize=12, titleFontWeight=500)
+            .configure_legend(orient="top", labelFontSize=12, labelLimit=0, labelColor=INK, symbolStrokeWidth=3, title=None)
             .configure_view(strokeWidth=0))
 
 
@@ -203,7 +206,7 @@ def get_fit(model_key: str, window: int, last_date: str, _returns: pd.Series):
 # ----------------------------------------------------------------------------
 st.sidebar.markdown(
     f'<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">'
-    f'<rect width="34" height="34" rx="4" fill="{INK}"/>'
+    f'<rect width="34" height="34" rx="4" fill="#070A0E" stroke="{RULE}"/>'
     f'<line x1="10" y1="6" x2="10" y2="27" stroke="{UP_LT}"/><rect x="7" y="10" width="6" height="11" fill="{UP_LT}"/>'
     f'<line x1="23" y1="8" x2="23" y2="29" stroke="{DOWN_LT}"/><rect x="20" y="13" width="6" height="10" fill="{DOWN_LT}"/></svg>'
     f'<div><div class="name">IHSG Volatilitas</div><div class="desc">EGARCH · GJR-GARCH · VaR</div></div></div>',
@@ -346,7 +349,7 @@ with tab_fc:
     if isinstance(rng, (list, tuple)) and len(rng) == 2:
         vol = vol[(vol["Tanggal"].dt.date >= rng[0]) & (vol["Tanggal"].dt.date <= rng[1])]
     x = alt.X("Tanggal:T", title=None)
-    bars = alt.Chart(vol).mark_bar(color="#CFC9B6", opacity=.75).encode(
+    bars = alt.Chart(vol).mark_bar(color=BAR, opacity=.9).encode(
         x=x, y=alt.Y("absr:Q", title="Persen"),
         tooltip=[alt.Tooltip("Tanggal:T"), alt.Tooltip("absr:Q", title="|return| (%)", format=".3f")])
     line = alt.Chart(vol).mark_line(color=INK, strokeWidth=1.8).encode(
@@ -367,7 +370,7 @@ with tab_fc:
     show(alt.layer(*layers), 320)
     st.markdown(
         f'<div class="legend-inline"><span><i style="background:{INK}"></i>volatilitas bersyarat</span>'
-        f'<span><i style="background:#CFC9B6;height:8px"></i>|return| harian</span>'
+        f'<span><i style="background:{BAR};height:8px"></i>|return| harian</span>'
         f'<span><i style="background:{DOWN};height:1px;border-top:1px dashed {DOWN}"></i>peristiwa pasar</span>'
         f'<span>◆ ramalan hari bursa berikutnya (merah = naik, hijau = turun)</span></div>', unsafe_allow_html=True)
 
@@ -468,7 +471,7 @@ with tab_nic:
     if bench_key != fit.model_key:
         bench = get_fit(bench_key, int(window), str(last_date.date()), returns)
         bn = M.news_impact_curve(bench)
-        layers.append(alt.Chart(bn).mark_line(color="#8A8577", strokeDash=[6, 4], strokeWidth=1.8).encode(
+        layers.append(alt.Chart(bn).mark_line(color="#7D8898", strokeDash=[6, 4], strokeWidth=1.8).encode(
             x="guncangan:Q", y="varians:Q"))
         st.caption(f"Garis putus-putus: {bench_key} {bench.label} sebagai pembanding simetris.")
     show(alt.layer(*layers), 340)
@@ -495,7 +498,7 @@ with tab_res:
         df = df.rename(columns=lambda c: c.replace("_", " "))
         fmt = {c: (lambda v, nd=nd: idn(v, nd)) for c, nd in
                [("RMSE", 4), ("MAE", 4), ("QLIKE", 4), ("LogLikelihood", 2), ("AIC", 2), ("BIC", 2)] if c in df}
-        return (df.style.apply(lambda row: ["background-color:#E1F0E6; font-weight:600" if row["Model"] == M.FINAL_MODEL
+        return (df.style.apply(lambda row: ["background-color:#143322; color:#BDF5D2; font-weight:600" if row["Model"] == M.FINAL_MODEL
                                             else "" for _ in row], axis=1).format(fmt))
 
     section("Akurasi peramalan out-of-sample 2025", "baris hijau = model final")
