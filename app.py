@@ -334,6 +334,198 @@ div[role="listbox"] [role="option"]:hover {{
 .foot {{ margin-top: 28px; padding: 12px 0 4px; border-top: 1px solid {RULE}; font-size: 12.5px; color: {MUTED};
         display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }}
 @media (max-width: 900px) {{ .mast {{ flex-direction: column; }} .quote {{ text-align: left; }} .cards {{ grid-template-columns: 1fr; }} }}
+
+
+/* -----------------------------------------------------------------
+   DARK THEME OVERRIDE: seluruh input, kalender, tabel, dan permukaan
+   widget Streamlit. Selector popover tidak dibatasi .stApp karena
+   kalender/menu dapat dirender di portal luar root aplikasi.
+------------------------------------------------------------------ */
+:root {{
+    color-scheme: dark;
+    --gdg-bg-cell: #26364A;
+    --gdg-bg-cell-medium: #26364A;
+    --gdg-bg-header: #16202E;
+    --gdg-bg-header-hovered: #34445A;
+    --gdg-bg-header-has-focus: #34445A;
+    --gdg-text-dark: #EEF1F5;
+    --gdg-text-medium: #A8B6C8;
+    --gdg-text-light: #A8B6C8;
+    --gdg-text-header: #EEF1F5;
+    --gdg-border-color: #3A4A60;
+    --gdg-accent-color: #D43F52;
+    --gdg-accent-light: #34445A;
+}}
+
+/* Input angka, teks, tanggal, textarea, dan bagian pembungkusnya */
+.stApp [data-testid="stNumberInput"] [data-baseweb="input"],
+.stApp [data-testid="stNumberInput"] [data-baseweb="input"] > div,
+.stApp [data-testid="stTextInput"] [data-baseweb="input"],
+.stApp [data-testid="stTextInput"] [data-baseweb="input"] > div,
+.stApp [data-testid="stDateInput"] [data-baseweb="input"],
+.stApp [data-testid="stDateInput"] [data-baseweb="input"] > div,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTimeInput"] input,
+.stApp textarea,
+.stApp input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {{
+    background: #26364A !important;
+    background-color: #26364A !important;
+    color: #EEF1F5 !important;
+    -webkit-text-fill-color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+    caret-color: #EEF1F5 !important;
+    box-shadow: none !important;
+    color-scheme: dark;
+}}
+.stApp [data-testid="stNumberInput"] button {{
+    background: #26364A !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}}
+.stApp [data-testid="stNumberInput"] button:hover,
+.stApp [data-testid="stDateInput"] button:hover {{
+    background: #34445A !important;
+    border-color: #D43F52 !important;
+}}
+.stApp input::placeholder,
+.stApp textarea::placeholder {{
+    color: #A8B6C8 !important;
+    -webkit-text-fill-color: #A8B6C8 !important;
+    opacity: 1 !important;
+}}
+.stApp [data-testid="stDateInput"] svg,
+.stApp [data-testid="stNumberInput"] svg {{
+    color: #A8B6C8 !important;
+    fill: #A8B6C8 !important;
+}}
+
+/* Kalender date picker dan popover BaseWeb */
+[data-baseweb="popover"],
+[data-baseweb="popover"] > div,
+[data-baseweb="calendar"],
+[data-baseweb="calendar"] > div,
+[data-baseweb="datepicker"] {{
+    background: #223044 !important;
+    background-color: #223044 !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+    color-scheme: dark;
+}}
+[data-baseweb="calendar"] *,
+[data-baseweb="popover"] [role="dialog"] *,
+[data-baseweb="popover"] [role="grid"] *,
+[data-baseweb="popover"] [role="gridcell"] {{
+    color: #EEF1F5 !important;
+}}
+[data-baseweb="calendar"] button,
+[data-baseweb="popover"] [role="gridcell"] button {{
+    background: transparent !important;
+    color: #EEF1F5 !important;
+    border-color: transparent !important;
+}}
+[data-baseweb="calendar"] button:hover,
+[data-baseweb="popover"] [role="gridcell"] button:hover {{
+    background: #34445A !important;
+    color: #FFFFFF !important;
+}}
+[data-baseweb="calendar"] [aria-selected="true"],
+[data-baseweb="calendar"] [aria-selected="true"] button,
+[data-baseweb="popover"] [aria-selected="true"] {{
+    background: #2EBD6B !important;
+    color: #142033 !important;
+}}
+[data-baseweb="calendar"] [aria-disabled="true"] {{
+    color: #718096 !important;
+}}
+
+/* Menu dropdown yang dirender di luar .stApp */
+[data-baseweb="popover"] [role="listbox"],
+[data-baseweb="popover"] [role="option"],
+[data-testid="stSelectboxVirtualDropdown"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {{
+    background: #26364A !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}}
+[data-baseweb="popover"] [role="option"]:hover,
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover {{
+    background: #34445A !important;
+    color: #FFFFFF !important;
+}}
+
+/* Tabel HTML Streamlit (st.table) dan tabel native */
+.stApp [data-testid="stTable"],
+.stApp [data-testid="stTable"] table,
+.stApp [data-testid="stTable"] thead,
+.stApp [data-testid="stTable"] tbody,
+.stApp [data-testid="stTable"] tr,
+.stApp [data-testid="stTable"] th,
+.stApp [data-testid="stTable"] td,
+.stApp table {{
+    background-color: #26364A !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}}
+.stApp [data-testid="stTable"] th,
+.stApp table thead th {{
+    background-color: #16202E !important;
+    color: #EEF1F5 !important;
+}}
+.stApp [data-testid="stTable"] tbody tr:nth-child(even),
+.stApp table tbody tr:nth-child(even) {{
+    background-color: #223044 !important;
+}}
+.stApp [data-testid="stTable"] tbody tr:hover,
+.stApp table tbody tr:hover {{
+    background-color: #34445A !important;
+}}
+
+/* DataFrame berbasis Glide canvas: tema dibaca dari custom properties */
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stDataFrame"] > div,
+.stApp [data-testid="stDataFrame"] iframe,
+.stApp [data-testid="stDataEditor"],
+.stApp [data-testid="stDataEditor"] > div,
+.stApp [data-testid="stDataEditor"] iframe {{
+    background: #26364A !important;
+    background-color: #26364A !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+    color-scheme: dark !important;
+    --gdg-bg-cell: #26364A !important;
+    --gdg-bg-cell-medium: #26364A !important;
+    --gdg-bg-header: #16202E !important;
+    --gdg-bg-header-hovered: #34445A !important;
+    --gdg-bg-header-has-focus: #34445A !important;
+    --gdg-text-dark: #EEF1F5 !important;
+    --gdg-text-medium: #A8B6C8 !important;
+    --gdg-text-light: #A8B6C8 !important;
+    --gdg-text-header: #EEF1F5 !important;
+    --gdg-border-color: #3A4A60 !important;
+    --gdg-accent-color: #D43F52 !important;
+    --gdg-accent-light: #34445A !important;
+}}
+
+/* Panel bawaan widget, expander, container, form, dan area pesan */
+.stApp [data-testid="stExpander"] details,
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stForm"],
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stNotification"],
+.stApp [data-testid="stPopover"] > div {{
+    background-color: #223044 !important;
+    color: #EEF1F5 !important;
+    border-color: #3A4A60 !important;
+}}
+.stApp [data-testid="stExpander"] summary:hover {{
+    background-color: #34445A !important;
+}}
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stCaptionContainer"] *,
+.stApp [data-testid="stHelp"] {{
+    color: #A8B6C8 !important;
+}}
+
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
