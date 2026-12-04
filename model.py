@@ -22,7 +22,19 @@ log = logging.getLogger("ihsg_app")
 TICKER = "^JKSE"
 START = "2017-01-01"
 DEFAULT_WINDOW = 1934          # panjang data in-sample 2017-2024 pada penelitian
-DEFAULT_CSV = os.path.join(os.path.dirname(__file__), "data", "data_ihsg_2017_2025.csv")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def find_file(name: str, *subdirs: str) -> str:
+    """Cari berkas di subfolder yang disarankan atau langsung di folder utama repo."""
+    for sub in subdirs + ("",):
+        path = os.path.join(HERE, sub, name)
+        if os.path.exists(path):
+            return path
+    return os.path.join(HERE, subdirs[0] if subdirs else "", name)
+
+
+DEFAULT_CSV = find_file("data_ihsg_2017_2025.csv", "data")
 
 MODEL_SPECS = {
     "M1": dict(label="GARCH(1,1) Normal", vol_name="GARCH", spec=dict(vol="GARCH", p=1, o=0, q=1), dist="normal"),
