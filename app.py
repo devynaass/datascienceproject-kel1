@@ -491,24 +491,24 @@ div[role="listbox"] [role="option"]:hover {{
 .stApp [data-testid="stTable"] thead th,
 .stApp [data-testid="stTable"] th,
 .stApp table thead th,
-.stApp table th.col_heading {
+.stApp table th.col_heading {{
     background: #16202E !important;
     background-color: #16202E !important;
     color: #EEF1F5 !important;
     border-color: #3A4A60 !important;
-}
+}}
 .stApp [data-testid="stTable"] tbody,
 .stApp [data-testid="stTable"] tbody tr,
 .stApp [data-testid="stTable"] tbody td,
-.stApp table tbody td {
+.stApp table tbody td {{
     background: #26364A !important;
     background-color: #26364A !important;
     color: #EEF1F5 !important;
     border-color: #3A4A60 !important;
-}
-.stApp [data-testid="stTable"] table {
+}}
+.stApp [data-testid="stTable"] table {{
     border-collapse: collapse !important;
-}
+}}
 
 /* Toolbar/aksi grafik Altair agar tidak muncul sebagai kotak putih */
 .stApp .vega-embed .vega-actions,
