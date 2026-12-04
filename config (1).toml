@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#0E8A4A"
+backgroundColor = "#FBFAF6"
+secondaryBackgroundColor = "#F0EEE6"
+textColor = "#14181F"
+borderColor = "#DDD8CA"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "'DM Serif Display':https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap, serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
+baseRadius = "small"
+
+[server]
+headless = true

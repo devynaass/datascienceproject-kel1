@@ -130,3 +130,12 @@ def test_model_info_has_required_keys(returns):
     info = M.model_info(M.fit_volatility_model(returns, model_key="M4"))
     for k in ["model", "parameter", "p_value", "persistensi", "waktu_paruh_hari", "aic", "bic", "konvergen"]:
         assert k in info
+
+
+def test_read_results_csv_handles_unquoted_comma(tmp_path):
+    p = tmp_path / "hasil.csv"
+    p.write_text("Model,Spesifikasi,QLIKE\nM4,EGARCH(1,1) Student-t,1.1342\nM1,GARCH(1,1) Normal,1.1701\n")
+    df = M.read_results_csv(str(p))
+    assert list(df["Model"]) == ["M4", "M1"]
+    assert df.loc[0, "Spesifikasi"] == "EGARCH(1,1) Student-t"
+    assert df["QLIKE"].dtype.kind == "f"

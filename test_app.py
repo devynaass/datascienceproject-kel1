@@ -22,7 +22,7 @@ def test_app_runs_end_to_end(app):
     labels = [m.label for m in app.metric]
     assert any("Ramalan volatilitas" in l for l in labels)
     assert any("VaR" in l for l in labels)
-    assert "CSV cadangan" in app.info[0].value
+    assert any("CSV cadangan" in md.value for md in app.markdown)
 
 
 def test_switch_model_and_confidence(app):
