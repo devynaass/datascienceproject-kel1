@@ -357,7 +357,10 @@ div[role="listbox"] [role="option"]:hover {{
     --gdg-accent-light: #34445A;
 }}
 
-/* Input angka, teks, tanggal, textarea, dan bagian pembungkusnya */
+/* Input angka, teks, tanggal, textarea, dan seluruh wrapper BaseWeb */
+.stApp [data-baseweb="input"],
+.stApp [data-baseweb="base-input"],
+.stApp [data-testid="stDateInput"] [data-testid="stDateInputField"],
 .stApp [data-testid="stNumberInput"] [data-baseweb="input"],
 .stApp [data-testid="stNumberInput"] [data-baseweb="input"] > div,
 .stApp [data-testid="stTextInput"] [data-baseweb="input"],
@@ -480,6 +483,31 @@ div[role="listbox"] [role="option"]:hover {{
     background-color: #34445A !important;
 }}
 
+/* Toolbar/aksi grafik Altair agar tidak muncul sebagai kotak putih */
+.stApp .vega-embed .vega-actions,
+.stApp .vega-embed .vega-actions a,
+.stApp .vega-embed .vega-actions button,
+.stApp .vega-embed .vega-bindings,
+.stApp .vega-embed .vega-bindings select,
+.stApp .vega-embed .vega-bindings input {{
+    background: {PANEL} !important;
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border-color: {RULE} !important;
+}}
+
+/* Permukaan luar tabel, termasuk area resize dan ruang di bawah grid */
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stDataFrameResizable"],
+.stApp [data-testid="stDataEditor"],
+.stApp [data-testid="stTable"] {{
+    background: {PANEL} !important;
+    background-color: {PANEL} !important;
+    color: {INK} !important;
+    border: 1px solid {RULE} !important;
+    color-scheme: dark !important;
+}}
+
 /* DataFrame berbasis Glide canvas: tema dibaca dari custom properties */
 .stApp [data-testid="stDataFrame"],
 .stApp [data-testid="stDataFrame"] > div,
@@ -600,6 +628,36 @@ def themed(chart, height: int = 300):
 
 def show(chart, height: int = 300):
     st.altair_chart(themed(chart, height), theme=None, width="stretch")
+
+
+def dark_table(df: pd.DataFrame):
+    """Terapkan tema navy ke seluruh sel dan header tabel Streamlit."""
+    return (
+        df.style
+        .set_properties(**{
+            "background-color": PANEL,
+            "color": INK,
+            "border-color": RULE,
+        })
+        .set_table_styles([
+            {"selector": "table", "props": [
+                ("background-color", PANEL),
+                ("color", INK),
+                ("border-color", RULE),
+            ]},
+            {"selector": "thead th", "props": [
+                ("background-color", PAPER2),
+                ("color", INK),
+                ("border-color", RULE),
+                ("font-weight", "600"),
+            ]},
+            {"selector": "tbody td", "props": [
+                ("background-color", PANEL),
+                ("color", INK),
+                ("border-color", RULE),
+            ]},
+        ], overwrite=False)
+    )
 
 
 # ----------------------------------------------------------------------------
@@ -794,7 +852,7 @@ with tab_fc:
     section("Ramalan ke depan", f"{fit.model_key} {fit.label}")
     fc_show = fc.assign(**{"Hari ke-": fc["h"], "Varians (%²)": fc["varians"].round(4),
                            "Volatilitas (%)": fc["sigma"].round(4)})[["Hari ke-", "Varians (%²)", "Volatilitas (%)"]]
-    st.dataframe(fc_show, hide_index=True, width="stretch")
+    st.dataframe(dark_table(fc_show), hide_index=True, width="stretch")
 
     export = pd.DataFrame({"tanggal": fit.cond_vol.index.date,
                            "return_pct": returns.reindex(fit.cond_vol.index).values,
@@ -848,7 +906,7 @@ with tab_px:
     if hit.empty:
         st.write("Tidak ada perdagangan pada tanggal tersebut (akhir pekan atau libur bursa).")
     else:
-        st.dataframe(hit.rename(columns={"r": "Return (%)"}), hide_index=True, width="stretch")
+        st.dataframe(dark_table(hit.rename(columns={"r": "Return (%)"})), hide_index=True, width="stretch")
 
 # ----------------------------------------------------------------------------
 with tab_par:
@@ -857,9 +915,11 @@ with tab_par:
                         "Estimasi": [idn(v, 4) for v in fit.params.values],
                         "p-value": ["< 0,0001" if p < 1e-4 else idn(p, 4) for p in fit.pvalues.values],
                         "Signifikan 5%": ["▲ ya" if p < 0.05 else "▼ tidak" for p in fit.pvalues.values]})
-    st.dataframe(par.style.map(lambda v: f"color:{UP}; font-weight:600" if v.startswith("▲")
-                               else f"color:{DOWN}; font-weight:600", subset=["Signifikan 5%"]),
-                 hide_index=True, width="stretch")
+    st.dataframe(dark_table(par).map(
+        lambda v: f"color:{UP_LT}; font-weight:600" if v.startswith("▲")
+        else f"color:{DOWN_LT}; font-weight:600",
+        subset=["Signifikan 5%"]),
+        hide_index=True, width="stretch")
     if np.isfinite(gamma):
         lev = gamma < 0 if fit.vol_name == "EGARCH" else gamma > 0
         st.caption(f"γ = {idn(gamma, 4)}. Pada {'EGARCH tanda negatif' if fit.vol_name == 'EGARCH' else 'GJR-GARCH tanda positif'} "
@@ -915,8 +975,13 @@ with tab_res:
         df = df.rename(columns=lambda c: c.replace("_", " "))
         fmt = {c: (lambda v, nd=nd: idn(v, nd)) for c, nd in
                [("RMSE", 4), ("MAE", 4), ("QLIKE", 4), ("LogLikelihood", 2), ("AIC", 2), ("BIC", 2)] if c in df}
-        return (df.style.apply(lambda row: ["background-color:#1F4A35; color:#C9F7DA; font-weight:600" if row["Model"] == M.FINAL_MODEL
-                                            else "" for _ in row], axis=1).format(fmt))
+        return (dark_table(df)
+                .apply(lambda row: [
+                    "background-color:#1F4A35; color:#C9F7DA; font-weight:600"
+                    if row["Model"] == M.FINAL_MODEL else ""
+                    for _ in row
+                ], axis=1)
+                .format(fmt))
 
     section("Akurasi peramalan out-of-sample 2025", "baris hijau = model final")
     st.dataframe(highlight(M.read_results_csv(M.find_file("akurasi_2025.csv", "results"))), hide_index=True, width="stretch")
